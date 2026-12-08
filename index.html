@@ -207,6 +207,17 @@
 
     .vn-stage.open { display: block; }
 
+    .vn-stage.is-rotated {
+      width: 100dvh;
+      height: 100dvw;
+      top: 50%;
+      left: 50%;
+      right: auto;
+      bottom: auto;
+      transform: translate(-50%, -50%) rotate(90deg);
+      transform-origin: center center;
+    }
+
     .vn-bg {
       position: absolute;
       inset: 0;
@@ -452,6 +463,7 @@
       <div class="hud-right">
         <div class="hud-bgm" id="hudBgm">♪ BGM</div>
         <button class="hud-btn" id="btnBgmLock" type="button" title="同じ曲を聴き続ける">🔓 自動</button>
+        <button class="hud-btn" id="btnRotate" type="button" title="横画面に切り替え">↻ 横画面</button>
         <button class="hud-btn" id="btnBgmToggle" type="button">❚❚</button>
       </div>
     </div>
@@ -821,6 +833,7 @@
       const vnBg = document.getElementById("vnBg");
       const hudBgm = document.getElementById("hudBgm");
       const btnBgmLock = document.getElementById("btnBgmLock");
+      const btnRotate = document.getElementById("btnRotate");
       const btnBgmToggle = document.getElementById("btnBgmToggle");
       const vnChapTag = document.getElementById("vnChapTag");
       const vnSpeaker = document.getElementById("vnSpeaker");
@@ -843,6 +856,13 @@
         btnBgmLock.textContent = bgmLocked ? "🔒 曲固定" : "🔓 自動";
         btnBgmLock.style.borderColor = bgmLocked ? "var(--gold)" : "";
         btnBgmLock.style.color = bgmLocked ? "var(--gold)" : "";
+      });
+
+      btnRotate.addEventListener("click", () => {
+        const rotated = vnStage.classList.toggle("is-rotated");
+        btnRotate.textContent = rotated ? "↻ 縦に戻す" : "↻ 横画面";
+        btnRotate.style.borderColor = rotated ? "var(--gold)" : "";
+        btnRotate.style.color = rotated ? "var(--gold)" : "";
       });
 
       function playChapterBgm(chap, force = false) {
