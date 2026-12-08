@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0810" />
+  <title>常世の栞 — 異種と人の、刹那の物語</title>
+  <style>
+    :root {
+      --bg: #0b0810;
+      --bg-card: rgba(24, 17, 32, 0.84);
+      --border: rgba(226, 198, 166, 0.20);
+      --ink: #efe6dc;
+      --ink-dim: rgba(239, 230, 220, 0.62);
+      --crimson: #a83c4b;
+      --gold: #d4b083;
+      --serif: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", Georgia, serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(168, 60, 75, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 85% 25%, rgba(120, 95, 165, 0.12) 0%, transparent 50%),
+        linear-gradient(180deg, #0b0810 0%, #120c18 100%);
+      color: var(--ink);
+      font-family: var(--serif);
+      line-height: 1.9;
+    }
+
+    /* Sticky BGM Bar */
+    .bgm-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 8, 16, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .bgm-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .bgm-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--gold);
+      background: rgba(212, 176, 131, 0.12);
+      color: var(--gold);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      font-size: 13px;
+    }
+
+    .bgm-info {
+      min-width: 0;
+    }
+
+    .bgm-name {
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bgm-sub {
+      font-family: var(--sans);
+      font-size: 10.5px;
+      color: var(--ink-dim);
+    }
+
+    .bgm-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .mini-pill {
+      font-family: var(--sans);
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--ink-dim);
+      cursor: pointer;
+    }
+
+    .mini-pill.active {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: rgba(212, 176, 131, 0.12);
+    }
+
+    .wrap {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 28px 18px 80px;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      padding: 18px 0 30px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 28px;
+    }
+
+    .site-kicker {
+      font-family: var(--sans);
+      font-size: 11px;
+      letter-spacing: 0.24em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(24px, 5vw, 32px);
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      color: #f7efe5;
+    }
+
+    .site-lead {
+      margin: 10px auto 0;
+      max-width: 520px;
+      font-size: 13px;
+      color: var(--ink-dim);
+    }
+
+    /* Library grid */
+    .story-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .story-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      cursor: pointer;
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .story-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(212, 176, 131, 0.55);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    .card-badge {
+      display: inline-flex;
+      align-self: flex-start;
+      font-family: var(--sans);
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(168, 60, 75, 0.20);
+      border: 1px solid rgba(168, 60, 75, 0.48);
+      color: #f2c6cc;
+      letter-spacing: 0.06em;
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 600;
+      color: #f7efe5;
+      line-height: 1.5;
+    }
+
+    .card-desc {
+      font-family: var(--sans);
+      font-size: 12.5px;
+      line-height: 1.7;
+      color: var(--ink-dim);
+    }
+
+    .card-meta {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      font-family: var(--sans);
+      font-size: 11px;
+      color: var(--gold);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Reader view */
+    .reader {
+      display: none;
+    }
+
+    .reader.open {
+      display: block;
+    }
+
+    .library.hidden {
+      display: none;
+    }
+
+    .reader-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .back-btn {
+      font-family: var(--sans);
+      font-size: 12.5px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .font-controls {
+      display: flex;
+      gap: 6px;
+    }
+
+    .story-header {
+      text-align: center;
+      padding: 18px 0 26px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 28px;
+    }
+
+    .story-header h2 {
+      margin: 12px 0 6px;
+      font-size: clamp(20px, 4vw, 26px);
+      font-weight: 500;
+      line-height: 1.5;
+      color: #f9f2ea;
+    }
+
+    .story-body {
+      font-size: 16px;
+      line-height: 2.05;
+      color: #ece2d7;
+      letter-spacing: 0.03em;
+    }
+
+    .story-body.size-sm { font-size: 14.5px; }
+    .story-body.size-lg { font-size: 18px; }
+
+    .story-body p {
+      margin: 0 0 1.45em;
+      text-indent: 1em;
+    }
+
+    .story-body p.scene-break {
+      text-align: center;
+      text-indent: 0;
+      color: var(--gold);
+      letter-spacing: 0.4em;
+      margin: 2.2em 0;
+    }
+
+    .story-end {
+      margin-top: 40px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="bgm-bar">
+    <div class="bgm-left">
+      <button class="bgm-btn" id="bgmToggle" type="button" aria-label="Play BGM">▶</button>
+      <div class="bgm-info">
+        <div class="bgm-name" id="bgmName">♪ 紅月のゴシック（BGM停止中）</div>
+        <div class="bgm-sub" id="bgmSub">物語を選ぶと合わせたBGMが流れます</div>
+      </div>
+    </div>
+    <div class="bgm-right">
+      <button class="mini-pill active" data-bgm="gothic" type="button">ゴシック</button>
+      <button class="mini-pill" data-bgm="wafu" type="button">和風幻想</button>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section class="library" id="libraryView">
+      <header>
+        <div class="site-kicker">TOKOYO NO SHIORI</div>
+        <h1>常世の栞</h1>
+        <p class="site-lead">
+          迷い込んだ先で出会ったのは、人間とは違う時を生きる者たち。<br>
+          吸血種・獣人・精霊・神様——寿命の差が引き裂く、切ない短編ノベル集。
+        </p>
+      </header>
+
+      <div class="story-grid" id="storyGrid"></div>
+    </section>
+
+    <section class="reader" id="readerView">
+      <div class="reader-nav">
+        <button class="back-btn" id="backBtn" type="button">← 物語の一覧へ戻る</button>
+        <div class="font-controls">
+          <button class="mini-pill" data-size="sm" type="button">小</button>
+          <button class="mini-pill active" data-size="md" type="button">中</button>
+          <button class="mini-pill" data-size="lg" type="button">大</button>
+        </div>
+      </div>
+
+      <article>
+        <div class="story-header">
+          <span class="card-badge" id="readerBadge"></span>
+          <h2 id="readerTitle"></h2>
+        </div>
+        <div class="story-body" id="readerBody"></div>
+        <div class="story-end">
+          <button class="back-btn" id="bottomBackBtn" type="button">別の物語を読む</button>
+        </div>
+      </article>
+    </section>
+  </div>
+
+  <audio id="bgmPlayer" loop playsinline preload="auto"></audio>
+
+  <script>
+    (() => {
+      const BGMS = {
+        gothic: { name: "♪ 紅月のゴシック（TRUMP・東方風）", src: "audio/bgm_gothic.mp3" },
+        wafu:   { name: "♪ 悠久の彼方（犬夜叉・刀剣乱舞風）", src: "audio/bgm_wafu_fantasy.mp3" }
+      };
+
+      const STORIES = [
+        {
+          id: "vampire",
+          badge: "🩸 吸血種 × ゴシック",
+          title: "紅月の館に迷い込んだ夜、永遠は私を置いてゆく",
+          desc: "霧の夜道で迷い込んだ古い洋館。そこで出会った不老の吸血種は、かつて愛した人間の面影を私に重ねていた。",
+          bgm: "gothic",
+          readTime: "約4分",
+          paragraphs: [
+            "終電を降りて家へ向かうはずだった夜、角をひとつ曲がっただけで、アスファルトの匂いが消えた。",
+            "代わりに鼻先をかすめたのは、古い薔薇と濡れた石畳、そしてほんの少しの鉄の香りだった。街灯のない深い霧の先に、月明かりを弾く黒鉄の門扉がぽつんと開いている。",
+            "引き返そうとした私の背後で、霧が壁のように閉じた。仕方なく門をくぐり、重たい館の扉に手をかけた瞬間、内側から音もなく扉が開いた。",
+            "「……また、迷い子が来たのか」",
+            "燭台の揺れる広間の階段の上に立っていたのは、夜そのものを縫い合わせたような黒い礼服の青年だった。陶器のように白く冷たい肌に、血のように深い紅色の瞳。人間の時間から切り離された存在——吸血種だと、理屈より先に本能が悟った。",
+            "彼は私を追い出すでもなく、ただ冷えた紅茶と銀の匙を差し出した。館の外では一晩が永遠のように引き延ばされており、私は帰る道を探しながら、幾度となく彼と言葉を交わすようになった。",
+            "「君は不思議だね。自分の命が百年にも満たないのに、どうしてそんなふうに今日を惜しむんだ」",
+            "彼は古い肖像画の前で、いつも少しだけ目を細めた。そこには私によく似た、百年前に亡くなった人間の女性が微笑んでいた。彼はその名を一度も呼ばなかったが、私が笑うたび、彼の指先がかすかに震えるのを私は知っていた。",
+            "「……あなたは、ずっと一人なの？」",
+            "「私たちは死なない。だからこそ、誰かを好きになるたび、必ず見送る側に回る。花が一瞬で枯れるのを、ただ黙って見ているようなものだ」",
+            "その声は傲慢ではなく、途方もない孤独にすり減った硝子のように響いた。私は思わず、冷たい彼の指先に触れた。氷のように冷たいのに、奥の方でかすかに脈打つ何かがあった。",
+            "やがて霧が晴れ、館の扉の向こうに現代の街灯が見えた夜。私は帰らなければならなかった。人間としての時間が、私の背中を引いていた。",
+            "「また、迷い込んでもいいだろうか」と尋ねた私に、彼はわずかに微笑んで首を振った。",
+            "「君がここを思い出す頃には、君の髪にも白いものが混じる。それでも私は、今夜と一ミリも変わらない姿でここにいるよ。……そんな残酷な再会を、君に背負わせたくはない」",
+            "館を出た瞬間、冷たい夜風が頬を打った。振り返ると、そこには見慣れた住宅街のブロック塀があるだけだった。けれど掌には、彼がそっと握らせた古い銀の栞だけが残っていた。私の命が尽きるその日まで、決して錆びることのない永遠のかけらのように。"
+          ]
+        },
+        {
+          id: "wolf",
+          badge: "🐺 獣人 × 和風ファンタジー",
+          title: "銀狼の社へ迷い込み、ただ一度の春を生きる",
+          desc: "古い山の石段を登った先で出会った、銀の耳を持つ半妖の守護者。彼にとって人の一生は、瞬きの間の春だった。",
+          bgm: "wafu",
+          readTime: "約4分",
+          paragraphs: [
+            "夏祭りの喧騒から逃れるように、神社の裏手に続く苔むした石段を登ったのがいけなかった。",
+            "一段、また一段と登るうちに、遠くの太鼓の音が水底へ沈むように遠ざかり、気づけば頭上には見たこともないほど大きな満月と、桜吹雪が舞っていた。真夏のはずなのに、空気は春のように甘く冷たい。",
+            "社の前に座り込んでいたのは、銀色の長い髪に、月の光を浴びた狼の耳を持つ青年だった。古い狩衣の袖を揺らし、彼は訝しげに私を見つめた。",
+            "「人間の娘か。よくぞここまで境界を踏み越えたものだ」",
+            "「あ、あの……ここは何処ですか？ 下に降りられなくなってしまって」",
+            "彼は小さくため息をつくと、腰の刀を鳴らして立ち上がった。「ついてこい。夜の森は、お前のような脆い生き物には毒だ」。ぶっきらぼうな言葉とは裏腹に、歩く歩幅は私の足に合わせて驚くほどゆっくりだった。",
+            "山を下るまでの数刻、彼は自分が百年以上もこの山の結界を守り続けている半妖だと教えてくれた。人間にも妖怪にもなりきれず、ただ季節が巡るのを眺めてきたのだという。",
+            "「お前たち人間は、本当に慌ただしいな。泣いたかと思えば笑い、ほんの数十年で土に還る」",
+            "「……短いからこそ、今この瞬間が綺麗に見えるのかもしれません」",
+            "私がそう答えて桜の花びらを手のひらに受けると、彼は一瞬だけ言葉を詰まらせ、少し照れたように視線を逸らした。銀色の耳がぴくりと揺れるのが愛おしくて、胸の奥がぎゅっと鳴った。",
+            "「……ならば、その短い春を、少しだけ俺に預けてみろ」",
+            "鳥居の麓に着いたとき、東の空が白み始めていた。石段を一段降りれば、元の夏祭りの夜へ戻ってしまう。",
+            "「また会いに来ていい？ 来年の春も、その次も」",
+            "彼は鳥居の柱に背を預け、優しいけれどどこか諦めたような瞳で私を見た。",
+            "「お前の『来年』は、俺にとっては一夜の夢と同じだ。お前が大人になり、誰かと出会い、やがて老いていく間も、俺はここで同じ月を見ている。……それでも、お前が今夜ここで笑ったことだけは、千年先まで忘れずにいてやる」",
+            "朝日が差し込んだ瞬間、彼の姿は桜吹雪に溶けて消えた。現実の石段を降りた私の肩には、銀色の狼の毛が一本だけ、そっと乗っていた。"
+          ]
+        },
+        {
+          id: "spirit",
+          badge: "🌿 精霊 × 和風幻想",
+          title: "彼岸花の咲く境界で、名もなき精霊に名前を呼ばれた",
+          desc: "夕暮れの竹林で迷い込んだ、季節が止まった庭。孤高の精霊は、かつて自分を覚えていた少女の面影を探していた。",
+          bgm: "wafu",
+          readTime: "約4分",
+          paragraphs: [
+            "夕方五時のチャイムが鳴り終わる直前、近所の古い竹林に迷い込んだのが始まりだった。",
+            "竹の葉がざわめく音がいつの間にか鈴の鳴るような涼やかな響きに変わり、足元一面に、燃えるような真っ赤な彼岸花が咲き乱れていた。こんな場所は、地図のどこにも載っていない。",
+            "花畑の真ん中にある小さな東屋で、水色の和装をまとった美しい少女——いや、人の形を借りた精霊が、ひとり静かに茶を点てていた。",
+            "「あら、迷い人。……ずいぶん久しぶりに、人間の匂いがするわ」",
+            "彼女が振り返った瞬間、息が止まった。透き通るような銀の瞳には、喜びも悲しみも、長い年月の向こう側に置いてきたような静けさが宿っていた。彼女は季節の境界を保つ精霊で、人間が自分の存在を忘れていくにつれ、少しずつ力が薄れているのだという。",
+            "「ここに留まれば、あなたは年を取らないわ。ずっと私と、この綺麗な夕暮れの中で暮らせる」",
+            "差し出された茶碗には、赤い彼岸花と夕空が映っていた。それは甘美な誘惑だった。もしこのままここに残れば、明日からの不安も、老いることもない。",
+            "「でも……私がいなくなったら、向こうの世界で待っている人が悲しむ」",
+            "私がそう呟くと、精霊は小さく微笑んだ。それはとても寂しそうな、それでいてどこか誇らしげな微笑みだった。",
+            "「そう。人間は、誰かの記憶の中でしか生きられない弱い生き物だものね。……私と同じだわ」",
+            "彼女は立ち上がり、私の頬に冷たい指先を添えた。その瞬間、遠い記憶の底から、子どもの頃にこの竹林で誰かと交わした約束の断片が蘇った。ずっと昔、私は彼女の名前を知っていたのだ。",
+            "「……思い出させてくれて、ありがとう。あなたはもう帰りなさい。人間の時間は、戻れないからこそ美しいのだから」",
+            "彼女が袖を振ると、彼岸花の海が風に揺れ、竹林の向こうに夕焼けの住宅街が見えた。振り返ると、彼女は東屋の中で再びひとり茶碗を傾けていた。人間の記憶からこぼれ落ちても、彼女はその美しい境界で、これからも誰かが迷い込むのを待ち続けるのだろう。"
+          ]
+        },
+        {
+          id: "god",
+          badge: "⛩️ 刀の神 × 和風歴史幻想",
+          title: "忘れられた刀の神と、最後の一日をともにする",
+          desc: "古い蔵の奥で触れた一振りの刀。千年の時を生きた付喪神が、消える間際に願ったのは、ただ人間の隣で歩く一日だった。",
+          bgm: "gothic",
+          readTime: "約4分",
+          paragraphs: [
+            "祖父の遺品を整理していた古い蔵の奥で、白い布に包まれた一振りの刀を見つけた。",
+            "錆ひとつない美しい刃文に見惚れて、そっと鞘を払った瞬間——蔵の空気が凍りつき、見知らぬ古い神社の拝殿に私は立っていた。",
+            "目の前には、古風な和装を纏った長身の青年が、静かに目を閉じて座っていた。神気と鋼の冷たさを併せ持つその気配に、彼が刀に宿った付喪神——忘れられた神様なのだとすぐに理解した。",
+            "「……ついに、誰かが鞘を払ってくれたか」",
+            "彼は目を開け、私を見て穏やかに微笑んだ。かつて多くの武士に祈られ、戦場を駆け抜けた記憶を持つ神。けれど時代が変わり、誰もその刀を振らなくなった今、彼の存在はあと一日で完全に霧散してしまうのだという。",
+            "「神である俺が、最後にひとつだけわがままを言ってもいいか。お前の生きている『今の街』を、少しだけ見せてほしい」",
+            "私は不思議と怖さを感じなかった。むしろ、何百年ものあいだ暗い蔵の中で誰にも呼ばれず待ち続けていた彼の背中が、あまりにも人間らしくて放っておけなかったのだ。",
+            "拝殿を出ると、そこは元の現代の商店街だった。ただし、彼の姿は私にしか見えていない。彼は自販機の温かいお茶に驚き、夕暮れの川辺で子どもたちが笑う声を、宝物でも聴くようにじっと聞いていた。",
+            "「いい時代になったな。……昔、俺が守ろうとしたものたちが、ちゃんとここに続いている」",
+            "川面に映る夕日が沈みかける頃、彼の輪郭が少しずつ透け始めた。足元から光の粒となってほどけていく。",
+            "「……行かないで」と、気がつけば私は彼の袖を掴んでいた。出会ってまだ数時間しか経っていないのに、千年の重みごと胸に迫って涙がこぼれた。",
+            "彼は私と同じ目線まで屈み、消えゆく指先で私の涙を拭った。",
+            "「泣くな。俺は千年を生き、お前はこれから何十年かを生きる。時は交わらなくとも、今日お前が俺の名を思い出し、隣を歩いてくれた。それで、神としての役目は十分に果たせたのだ」",
+            "「……あなたの名前を、教えて」",
+            "彼が最後に囁いた古い刀の名は、夜風に溶けるように優しかった。蔵の中で目が覚めたとき、私の手の中にはただ静かに眠る一振りの刀があった。けれどその刃は、さっきまでよりもずっと温かな光を宿していた。"
+          ]
+        }
+      ];
+
+      const libraryView = document.getElementById("libraryView");
+      const readerView = document.getElementById("readerView");
+      const storyGrid = document.getElementById("storyGrid");
+      const readerBadge = document.getElementById("readerBadge");
+      const readerTitle = document.getElementById("readerTitle");
+      const readerBody = document.getElementById("readerBody");
+      const bgmPlayer = document.getElementById("bgmPlayer");
+      const bgmToggle = document.getElementById("bgmToggle");
+      const bgmName = document.getElementById("bgmName");
+      const bgmSub = document.getElementById("bgmSub");
+
+      let currentBgm = "gothic";
+      let isPlaying = false;
+
+      function setBgm(key, autoplay = false) {
+        currentBgm = key;
+        document.querySelectorAll("[data-bgm]").forEach(b => b.classList.toggle("active", b.dataset.bgm === key));
+        const info = BGMS[key];
+        if (!bgmPlayer.src.endsWith(info.src)) bgmPlayer.src = info.src;
+        bgmPlayer.volume = 0.55;
+        if (autoplay) {
+          isPlaying = true;
+          bgmPlayer.play().catch(() => {});
+        }
+        updateBgmUI();
+      }
+
+      function updateBgmUI() {
+        const info = BGMS[currentBgm];
+        bgmToggle.textContent = isPlaying ? "❚❚" : "▶";
+        bgmName.textContent = isPlaying ? info.name : `${info.name}（停止中）`;
+        bgmSub.textContent = isPlaying ? "物語に合わせて静かに再生中" : "▶ を押すと音楽が流れます";
+      }
+
+      function openStory(story) {
+        readerBadge.textContent = story.badge;
+        readerTitle.textContent = story.title;
+        readerBody.innerHTML = story.paragraphs.map(p => `<p>${p}</p>`).join("");
+        libraryView.classList.add("hidden");
+        readerView.classList.add("open");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        setBgm(story.bgm, true);
+      }
+
+      function closeStory() {
+        readerView.classList.remove("open");
+        libraryView.classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      // Render story cards
+      STORIES.forEach(s => {
+        const btn = document.createElement("button");
+        btn.className = "story-card";
+        btn.type = "button";
+        btn.innerHTML = `
+          <span class="card-badge">${s.badge}</span>
+          <div class="card-title">${s.title}</div>
+          <div class="card-desc">${s.desc}</div>
+          <div class="card-meta"><span>${s.readTime}</span><span>物語を開く →</span></div>
+        `;
+        btn.addEventListener("click", () => openStory(s));
+        storyGrid.appendChild(btn);
+      });
+
+      bgmToggle.addEventListener("click", () => {
+        if (!bgmPlayer.src) setBgm(currentBgm, false);
+        isPlaying = !isPlaying;
+        if (isPlaying) bgmPlayer.play().catch(() => {});
+        else bgmPlayer.pause();
+        updateBgmUI();
+      });
+
+      document.querySelectorAll("[data-bgm]").forEach(btn => {
+        btn.addEventListener("click", () => setBgm(btn.dataset.bgm, true));
+      });
+
+      document.querySelectorAll("[data-size]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-size]").forEach(b => b.classList.toggle("active", b === btn));
+          readerBody.classList.remove("size-sm", "size-lg");
+          if (btn.dataset.size !== "md") readerBody.classList.add(`size-${btn.dataset.size}`);
+        });
+      });
+
+      document.getElementById("backBtn").addEventListener("click", closeStory);
+      document.getElementById("bottomBackBtn").addEventListener("click", closeStory);
+    })();
+  </script>
+</body>
+</html>
